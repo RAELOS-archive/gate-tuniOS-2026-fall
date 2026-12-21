@@ -35,8 +35,9 @@
     .gate b { display: block; margin-top: 4px; font-size: 15px; line-height: 1.3; font-weight: 500; }
     .gate small { display: block; font-size: 12px; line-height: 1.35; color: #6a7580; }
     a.gate b { color: #1c2730; font-weight: 700; }
-    a.gate { -webkit-tap-highlight-color: transparent; }
-    a.gate:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    button.gate { width: 100%; margin: 0; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+    .gate { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    .gate:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
     @media (max-width: 560px) { .gates { grid-template-columns: repeat(3, 1fr); gap: 14px 8px; } }
     footer { margin-top: 28px; color: #7a8491; font-size: 13px; display: grid; gap: 8px; }
     footer button { justify-self: start; padding: 7px 12px; border-radius: 9px; border: 1px solid #cdd3dc; background: #fff; font: inherit; }
@@ -102,15 +103,16 @@
   }
 
   // The gates: a finished course stands ajar and swings open under the pointer; one still running is
-  // locked and only rattles. A touch opens the gate first, then walks in.
+  // locked: a click pushes it twice, it rattles and shows its padlock. A touch opens a finished course's
+  // gate first, then walks in.
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
   function gate(entry, index, locked) {
-    const box = document.createElement(locked ? 'div' : 'a');
+    const box = document.createElement(locked ? 'button' : 'a');
     box.className = 'gate';
     box.style.setProperty('--accent', entry.accent || '#2c3e57');
     const accent = entry.accent || '#2c3e57';
     const rest = locked ? 0 : LosGate.AJAR;
-    box.innerHTML = LosGate.svg({ accent, theta: rest, id: 'gate' + index, stars: !locked, phase: index * 1.9 });
+    box.innerHTML = LosGate.svg({ accent, theta: rest, id: 'gate' + index, stars: !locked, locked, phase: index * 1.9 });
     const drawing = box.firstChild;
     const name = document.createElement('b');
     name.textContent = entry.short || entry.title;
@@ -139,8 +141,26 @@
       requestAnimationFrame(step);
     }
     if (locked) {
-      const rattle = () => [5, 0, 3, 0].forEach((angle, i) => window.setTimeout(() => go(angle), i * 110));
-      box.addEventListener('pointerenter', rattle);
+      const waiting = note.textContent;
+      let begun = 0;
+      let strength = 0;
+      box.type = 'button';
+      note.setAttribute('aria-live', 'polite');
+      function shake(now) {
+        const more = LosGate.rattle(drawing, accent, Math.max(0, now - begun) / 1000, strength, still.matches);
+        if (more) { requestAnimationFrame(shake); return; }
+        strength = 0;
+        note.textContent = waiting;
+      }
+      function push(force) {
+        const idle = !strength;
+        if (force < strength) return;
+        strength = force;
+        begun = performance.now();
+        if (idle) requestAnimationFrame(shake);
+      }
+      box.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse' && !still.matches) push(0.45); });
+      box.addEventListener('click', () => { note.textContent = '打不开，还锁着'; push(1); });
       return box;
     }
     box.href = entry.path;

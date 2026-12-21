@@ -103,10 +103,28 @@
       + wink(24, 26, 0.75, 2.9, 0.3, t.twinkle) + wink(190, 40, 0.95, 3.5, 1.7, t.twinkle) + wink(22, 210, 0.7, 3.1, 2.2, t.twinkle) + wink(194, 150, 0.6, 2.7, 1.1, t.twinkle);
   }
 
+  // A locked gate that somebody tries: the padlock and the strokes beside the door stay hidden until then.
+  const LOCK_Y = FLOOR - 104;
+  function lock(c, t) {
+    const x = W / 2, gold = t.sun, line = shade(gold, 0.62);
+    let strokes = '';
+    for (const side of [-1, 1]) {
+      for (const [dy, long] of [[-34, 9], [0, 13], [34, 9]]) {
+        const from = x + side * (R + 17);
+        strokes += `M${from} ${LOCK_Y + dy}L${from + side * long} ${n(LOCK_Y + dy * 1.12)}`;
+      }
+    }
+    return `<path data-part="strokes" d="${strokes}" stroke="${shade(c, t.tint)}" stroke-width="4.5" stroke-linecap="round" opacity="0"/>`
+      + `<g data-part="lock" opacity="0"><path d="M${x - 11} ${LOCK_Y + 20}V${LOCK_Y + 11}a11 11 0 0 1 22 0V${LOCK_Y + 20}" fill="none" stroke="${line}" stroke-width="6.5" stroke-linecap="round"/>`
+      + `<rect x="${x - 20}" y="${LOCK_Y + 17}" width="40" height="33" rx="9" fill="${gold}" stroke="${line}" stroke-width="2.6"/>`
+      + `<circle cx="${x}" cy="${LOCK_Y + 30}" r="4.6" fill="${line}"/><path d="M${x} ${LOCK_Y + 31}V${LOCK_Y + 40}" stroke="${line}" stroke-width="4.4" stroke-linecap="round"/></g>`;
+  }
+
   // options: accent, theta, theme, id (unique in the page), tile (own wall and floor),
   //          label ({d, open}: an outlined name), swing ({to, begin, length}: open and shut by itself, in
 //          rounds of `length` seconds), stars (false leaves out the stars and the sunshine),
-//          phase (seconds, so that neighbouring gates do not move in step)
+//          phase (seconds, so that neighbouring gates do not move in step),
+  //          locked (adds what `rattle` needs; at rest the gate looks the same)
   function svg(options) {
     const o = { theme: 'light', theta: 0, id: 'g', tile: true, stars: true, phase: 0, ...options };
     const t = THEMES[o.theme], c = o.accent, line = shade(c, 0.72);
@@ -125,11 +143,12 @@
     const spill = (theta, swing) => `<polygon data-part="spill" points="${LEFT + 14},${FLOOR} ${LEFT + DOOR_W - 14},${FLOOR} ${LEFT + DOOR_W + 24},${H - 4} ${LEFT - 24},${H - 4}" fill="url(#${o.id}s)" opacity="${n(light(theta))}">`
       + glow(swing) + '</polygon>';
     const scene = (theta, swing) => spill(theta, swing)
+      + (o.locked ? '<g data-part="door">' : '')
       + `<path d="${arch(LEFT - 11, TOP - 11, DOOR_W + 22, DOOR_H + 11)}" fill="${t.frame}"/>`
       + `<g clip-path="url(#${o.id}c)"><rect x="${LEFT}" y="${TOP}" width="${DOOR_W}" height="${DOOR_H}" fill="${t.sky}"/>` + (o.stars ? sunshine(t) : '')
       + `<path d="M${LEFT} ${FLOOR - 88}Q${LEFT + R - 14} ${FLOOR - 132} ${LEFT + DOOR_W} ${FLOOR - 74}V${FLOOR}H${LEFT}Z" fill="${shade(c, t.far)}"/>`
       + `<path d="M${LEFT} ${FLOOR - 40}Q${LEFT + R + 18} ${FLOOR - 82} ${LEFT + DOOR_W} ${FLOOR - 52}V${FLOOR}H${LEFT}Z" fill="${shade(c, t.near)}"/>`
-      + leaves(theta, swing) + '</g>'
+      + leaves(theta, swing) + '</g>' + (o.locked ? '</g>' + lock(c, t) : '')
       + (o.stars ? `<g data-part="stars" opacity="${n(light(theta))}">${glow(swing)}${stars(c, t, o.phase)}</g>` : '');
     let body = scene(o.theta, null);
     let style = o.stars ? `<style>${MOTION}</style>` : '';
@@ -157,5 +176,35 @@
     for (const node of element.querySelectorAll('[data-part=spill],[data-part=stars]')) node.setAttribute('opacity', n(light(theta)));
   }
 
-  root.LosGate = { svg, turn, OPEN, AJAR, WIDTH: W, HEIGHT: H, LABEL_Y: FLOOR + 45 };
+  // Somebody pushes a locked gate: `s` seconds after the push. The leaves give a little, hit the lock and
+  // bounce; a second push does no better, and the whole door trembles. `strength` 1 is a real push (with
+  // the padlock), less is a nudge in passing. Returns false once the gate is quiet again.
+  const PUSHES = [[0, 15], [0.52, 20]], QUIET = 1.95;
+  function rattle(element, accent, s, strength, calm) {
+    const part = (name) => element.querySelector(`[data-part=${name}]`);
+    const real = strength === 1;
+    const done = s >= (real ? QUIET : 0.6);
+    let theta = 0, shift = 0, swing = 0, force = 0;
+    if (!done && !calm) {
+      for (const [start, degrees] of real ? PUSHES : PUSHES.slice(0, 1)) {
+        const u = s - start;
+        if (u < 0) continue;
+        const fade = Math.exp(-u / 0.19);
+        theta += strength * degrees * Math.abs(Math.sin(2 * Math.PI * 4.6 * u)) * fade;
+        shift += strength * degrees * 0.24 * Math.sin(2 * Math.PI * 9.2 * u) * fade;
+        swing += degrees * 1.45 * Math.sin(2 * Math.PI * 2.7 * u) * Math.exp(-u / 0.34);
+        force = Math.max(force, Math.min(1, u / 0.05) * Math.exp(-u / 0.24));
+      }
+    }
+    turn(element, accent, theta);
+    part('door').setAttribute('transform', `translate(${n(shift)} 0)`);
+    const shown = !real || done ? 0 : calm ? 1 : Math.min(1, s / 0.09, (QUIET - s) / 0.25);
+    const pop = calm ? 1 : 0.4 + 0.6 * Math.min(1, s / 0.13) + 0.16 * Math.sin(Math.PI * Math.min(1, s / 0.26));
+    part('strokes').setAttribute('opacity', n(real ? force : 0));
+    part('lock').setAttribute('opacity', n(shown));
+    part('lock').setAttribute('transform', `translate(${n(W / 2 + shift)} ${LOCK_Y}) rotate(${n(swing)}) scale(${pop.toFixed(3)}) translate(${-W / 2} ${-LOCK_Y})`);
+    return !done;
+  }
+
+  root.LosGate = { svg, turn, rattle, OPEN, AJAR, WIDTH: W, HEIGHT: H, LABEL_Y: FLOOR + 45 };
 })(globalThis);
