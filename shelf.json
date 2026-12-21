@@ -12,7 +12,8 @@
         "bytes": 339389606
       },
       "sealed_at": "2026-12-20T23:46:02+00:00",
-      "originals": "https://github.com/RAELOS-archive/podcast-2026-fall/tree/cybsec_OS"
+      "originals": "https://github.com/RAELOS-archive/podcast-2026-fall/tree/cybsec_OS",
+      "short": "cybsec"
     },
     {
       "slug": "swd",
@@ -26,12 +27,35 @@
         "bytes": 129608617
       },
       "sealed_at": "2026-12-20T23:46:20+00:00",
-      "originals": "https://github.com/RAELOS-archive/podcast-2026-fall/tree/SWD_OS"
+      "originals": "https://github.com/RAELOS-archive/podcast-2026-fall/tree/SWD_OS",
+      "short": "SWD"
     }
   ],
   "site_url": "https://raelos-archive.github.io/gate-tuniOS-2026-fall/",
   "source_repo": "https://github.com/RAELOS-archive/tuniOS-2026-fall",
   "moved_from": [
     "/tuniOS-2026-fall-web/"
+  ],
+  "coming": [
+    {
+      "short": "SWT",
+      "title": "COMP.SE.200 Software Testing",
+      "accent": "#c2410c"
+    },
+    {
+      "short": "DIP",
+      "title": "COMP.CS.320 Data-Intensive Programming",
+      "accent": "#be185d"
+    },
+    {
+      "short": "Haskell",
+      "title": "COMP.CS.130 Functional Programming 1",
+      "accent": "#4d7c0f"
+    },
+    {
+      "short": "OS",
+      "title": "COMP.CS.410 Operating Systems and Concurrency",
+      "accent": "#1d4ed8"
+    }
   ]
 }

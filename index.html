@@ -29,6 +29,15 @@
     progress { width: 120px; }
     .originals { margin: 8px 0 0; font-size: 13px; color: #56616f; }
     .originals a { color: inherit; font-weight: 600; }
+    .gates { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 0 0 26px; }
+    .gate { display: block; text-decoration: none; color: #5a6771; text-align: center; border-radius: 12px; }
+    .gate svg { display: block; width: 100%; height: auto; }
+    .gate b { display: block; margin-top: 4px; font-size: 15px; line-height: 1.3; font-weight: 500; }
+    .gate small { display: block; font-size: 12px; line-height: 1.35; color: #6a7580; }
+    a.gate b { color: #1c2730; font-weight: 700; }
+    a.gate { -webkit-tap-highlight-color: transparent; }
+    a.gate:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    @media (max-width: 560px) { .gates { grid-template-columns: repeat(3, 1fr); gap: 14px 8px; } }
     footer { margin-top: 28px; color: #7a8491; font-size: 13px; display: grid; gap: 8px; }
     footer button { justify-self: start; padding: 7px 12px; border-radius: 9px; border: 1px solid #cdd3dc; background: #fff; font: inherit; }
   </style>
@@ -37,6 +46,7 @@
 <main>
   <h1><img src="_vault/icons/star-192.png" alt="">学习系统存档</h1>
   <p class="lead">每门课结束时冻结下来的 Learning OS，保持冻结那一刻的样子。打开以后照常能做题、听播客、看博客和报告。</p>
+  <nav class="gates" id="gates" aria-label="每门课的门"></nav>
   <div id="shelf">正在读取书架…</div>
   <footer>
     <span>内容都已加密：打开时输入存档密码，在这台设备上解开，不会发到任何地方。</span>
@@ -44,6 +54,7 @@
     <button type="button" id="forget">在这台设备上忘掉密码</button>
   </footer>
 </main>
+<script src="_vault/gate.js"></script>
 <script>
 (function () {
   'use strict';
@@ -88,6 +99,65 @@
       }
       await cache.delete(request);
     }
+  }
+
+  // The gates: a finished course stands ajar and swings open under the pointer; one still running is
+  // locked and only rattles. A touch opens the gate first, then walks in.
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function gate(entry, index, locked) {
+    const box = document.createElement(locked ? 'div' : 'a');
+    box.className = 'gate';
+    box.style.setProperty('--accent', entry.accent || '#2c3e57');
+    const accent = entry.accent || '#2c3e57';
+    const rest = locked ? 0 : LosGate.AJAR;
+    box.innerHTML = LosGate.svg({ accent, theta: rest, id: 'gate' + index, stars: !locked, phase: index * 1.9 });
+    const drawing = box.firstChild;
+    const name = document.createElement('b');
+    name.textContent = entry.short || entry.title;
+    const note = document.createElement('small');
+    note.textContent = locked ? '还在上课' : `${date(entry.frozen_at).replace(/^\d+年/, '')}冻结`;
+    box.append(name, note);
+    box.title = entry.title;
+    let theta = rest;
+    let target = rest;
+    let last = 0;
+    let running = false;
+    function step(now) {
+      const passed = Math.min(50, now - last);
+      last = now;
+      theta += (target - theta) * (1 - Math.exp(-passed / (target > theta ? 120 : 170)));
+      if (still.matches || Math.abs(target - theta) < 0.2) theta = target;
+      LosGate.turn(drawing, accent, theta);
+      running = theta !== target;
+      if (running) requestAnimationFrame(step);
+    }
+    function go(angle) {
+      target = angle;
+      if (running) return;
+      running = true;
+      last = performance.now();
+      requestAnimationFrame(step);
+    }
+    if (locked) {
+      const rattle = () => [5, 0, 3, 0].forEach((angle, i) => window.setTimeout(() => go(angle), i * 110));
+      box.addEventListener('pointerenter', rattle);
+      return box;
+    }
+    box.href = entry.path;
+    box.setAttribute('aria-label', `打开 ${entry.title} 的存档`);
+    box.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') go(LosGate.OPEN); });
+    box.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') go(rest); });
+    box.addEventListener('focus', () => { if (box.matches(':focus-visible')) go(LosGate.OPEN); });
+    box.addEventListener('blur', () => go(rest));
+    box.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || theta > LosGate.OPEN - 12 || still.matches) return;
+      event.preventDefault();
+      go(LosGate.OPEN);
+      window.setTimeout(() => { location.href = box.href; }, 420);
+    });
+    // Coming back with the browser's back button finds the gate at rest again.
+    window.addEventListener('pageshow', (event) => { if (event.persisted) go(rest); });
+    return box;
   }
 
   function card(entry) {
@@ -185,6 +255,10 @@
   fetch('shelf.json', { cache: 'no-cache' }).then((r) => r.json()).then(async (data) => {
     await adopt(data.moved_from).catch(() => {});
     shelf.textContent = '';
+    const finished = [...(data.archives || [])].sort((a, b) => String(a.frozen_at).localeCompare(String(b.frozen_at)));
+    const gates = document.getElementById('gates');
+    finished.forEach((entry, i) => gates.append(gate(entry, i, false)));
+    (data.coming || []).forEach((entry, i) => gates.append(gate(entry, finished.length + i, true)));
     for (const entry of [...(data.archives || [])].sort((a, b) => String(b.frozen_at).localeCompare(String(a.frozen_at)))) {
       shelf.append(card(entry));
     }
