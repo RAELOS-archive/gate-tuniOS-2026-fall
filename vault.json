@@ -1,0 +1,11 @@
+{
+  "format": "los-vault-v1",
+  "id": "eMXuZ9X7/gNctlctHmFB8A",
+  "kdf": {
+    "name": "PBKDF2",
+    "hash": "SHA-256",
+    "iterations": 600000,
+    "salt": "eMXuZ9X7/gNctlctHmFB8A=="
+  },
+  "check": "TE9TVjHKLnc2vT5hP7a6S9axG3u4qrhO2cMO78eDXVntu3eZ75VdC38WSV4T3bgs"
+}

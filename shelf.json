@@ -1,0 +1,34 @@
+{
+  "archives": [
+    {
+      "slug": "cybsec",
+      "path": "cybsec/",
+      "title": "Cyber Security",
+      "frozen_at": "2026-12-03T13:24:27+00:00",
+      "kit": "Learning OS（RAELOS 的前身）",
+      "accent": "#168f7a",
+      "audio": {
+        "episodes": 46,
+        "bytes": 339389606
+      },
+      "sealed_at": "2026-12-20T23:46:02+00:00",
+      "originals": "https://github.com/RAELOS-archive/podcast-2026-fall/tree/cybsec_OS"
+    },
+    {
+      "slug": "swd",
+      "path": "swd/",
+      "title": "COMP.SE.110 Software Design",
+      "frozen_at": "2026-12-20T22:59:07+00:00",
+      "kit": "RAELOS 1.0.51",
+      "accent": "#5b4bd6",
+      "audio": {
+        "episodes": 17,
+        "bytes": 129608617
+      },
+      "sealed_at": "2026-12-20T23:46:20+00:00",
+      "originals": "https://github.com/RAELOS-archive/podcast-2026-fall/tree/SWD_OS"
+    }
+  ],
+  "site_url": "https://raelos-archive.github.io/tuniOS-2026-fall-web/",
+  "source_repo": "https://github.com/RAELOS-archive/tuniOS-2026-fall"
+}

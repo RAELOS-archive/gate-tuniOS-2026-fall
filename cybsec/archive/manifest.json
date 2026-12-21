@@ -1,0 +1,30 @@
+{
+  "format": "learning-os-archive-v1",
+  "build_id": "7f9d3a2fa5985710",
+  "frozen_at": "2026-12-03T13:24:27+00:00",
+  "built_at": "2026-12-03T13:24:29+00:00",
+  "database": "learning.sqlite.bin",
+  "packages": [
+    "annotated-doc",
+    "annotated-types",
+    "anyio",
+    "fastapi",
+    "httpx",
+    "jinja2",
+    "markupsafe",
+    "pydantic",
+    "pydantic-core",
+    "sniffio",
+    "starlette",
+    "typing-extensions",
+    "typing-inspection",
+    "tzdata"
+  ],
+  "env": {
+    "LEARNING_OS_DB": "/srv/data/learning.sqlite",
+    "LEARNING_OS_ARCHIVE": "1",
+    "LEARNING_OS_ARCHIVE_FROZEN_AT": "2026-12-03T13:24:27+00:00",
+    "LEARNING_OS_PODCAST_PROVIDER": "manual",
+    "TZ": "UTC"
+  }
+}
