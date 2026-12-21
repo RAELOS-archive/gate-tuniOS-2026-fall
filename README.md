@@ -2,12 +2,12 @@
 
 每门课结束时冻结下来的 Learning OS，保持冻结那一刻的样子。内容都已加密，打开时输入存档密码。
 
-**打开书架：** <https://raelos-archive.github.io/tuniOS-2026-fall-web/>
+**打开书架：** <https://raelos-archive.github.io/gate-tuniOS-2026-fall/>
 
 | 课程 | 冻结 | 当时的套件 | 打开存档 | 原版播客 |
 |---|---|---|---|---|
-| COMP.SE.110 Software Design | 2026-12-21 | RAELOS 1.0.51 | [打开](https://raelos-archive.github.io/tuniOS-2026-fall-web/swd/) | [原版播客](https://github.com/RAELOS-archive/podcast-2026-fall/tree/SWD_OS) |
-| Cyber Security | 2026-12-03 | Learning OS（RAELOS 的前身） | [打开](https://raelos-archive.github.io/tuniOS-2026-fall-web/cybsec/) | [原版播客](https://github.com/RAELOS-archive/podcast-2026-fall/tree/cybsec_OS) |
+| COMP.SE.110 Software Design | 2026-12-21 | RAELOS 1.0.51 | [打开](https://raelos-archive.github.io/gate-tuniOS-2026-fall/swd/) | [原版播客](https://github.com/RAELOS-archive/podcast-2026-fall/tree/SWD_OS) |
+| Cyber Security | 2026-12-03 | Learning OS（RAELOS 的前身） | [打开](https://raelos-archive.github.io/gate-tuniOS-2026-fall/cybsec/) | [原版播客](https://github.com/RAELOS-archive/podcast-2026-fall/tree/cybsec_OS) |
 
 ## 想要原版播客
 
